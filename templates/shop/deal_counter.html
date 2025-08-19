@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hot Deal</title>
+    <style>
+        .counter {
+            display: flex;
+            gap: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .counter div {
+            text-align: center;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 HOT DEAL THIS WEEK 🔥</h1>
+    <h3>New Collection Up To 50% OFF</h3>
+
+    <div class="counter" id="counter"></div>
+
+    <script>
+        // Get the deal_end_time from Django context
+        let endTime = new Date("{{ deal_end_time|date:'Y-m-d H:i:s' }}").getTime();
+
+        function updateCounter() {
+            let now = new Date().getTime();
+            let distance = endTime - now;
+
+            if (distance < 0) {
+                document.getElementById("counter").innerHTML = "Deal Ended!";
+                return;
+            }
+
+            let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("counter").innerHTML = `
+                <div>${days}<br>Days</div>
+                <div>${hours}<br>Hours</div>
+                <div>${minutes}<br>Mins</div>
+                <div>${seconds}<br>Secs</div>
+            `;
+        }
+
+        setInterval(updateCounter, 1000); // update every second
+        updateCounter();
+    </script>
+</body>
+</html>
